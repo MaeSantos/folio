@@ -5,6 +5,8 @@ import { fileToNormalizedImageForPdf, generateSampleImageFile } from '../lib/ima
 import { imagesToPdf } from '../lib/pdfEngine';
 import type { ImagesToPdfOptions } from '../lib/pdfEngine';
 import { DropZone } from './DropZone';
+import { StatusBanner } from './StatusBanner';
+import type { StatusMessage } from './StatusBanner';
 
 interface QueuedImage {
   id: string;
@@ -17,7 +19,7 @@ export function ImagesToPdfTool() {
   const [pageSize, setPageSize] = useState<ImagesToPdfOptions['pageSize']>('a4');
   const [marginPt, setMarginPt] = useState(24);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ kind: 'info' | 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<StatusMessage | null>(null);
 
   useEffect(() => {
     return () => {
@@ -78,10 +80,14 @@ export function ImagesToPdfTool() {
         items.map((it) => fileToNormalizedImageForPdf(it.file)),
       );
       const out = await imagesToPdf(normalized, { pageSize, marginPt });
-      downloadPdfBytes(out, 'folio_images.pdf');
+      const outName =
+        items.length === 1
+          ? `${items[0].file.name.replace(/\.[^.]+$/, '')}.pdf`
+          : 'folio_images.pdf';
+      downloadPdfBytes(out, outName);
       setStatus({
         kind: 'success',
-        text: `Compiled ${items.length} image(s) into folio_images.pdf (${formatBytes(out.byteLength)}).`,
+        text: `Saved ${outName} (${items.length} ${items.length === 1 ? 'image' : 'images'}, ${formatBytes(out.byteLength)}).`,
       });
     } catch (err) {
       setStatus({ kind: 'error', text: err instanceof Error ? err.message : 'PDF compilation failed.' });
@@ -121,11 +127,7 @@ export function ImagesToPdfTool() {
         )}
       </header>
 
-      {status && (
-        <div className={`status-banner ${status.kind === 'info' ? '' : status.kind}`}>
-          {status.text}
-        </div>
-      )}
+      <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
       {items.length === 0 ? (
         <DropZone
@@ -197,7 +199,10 @@ export function ImagesToPdfTool() {
                   <span className="page-source-label" title={item.file.name}>
                     {item.file.name}
                   </span>
-                  <span className="mono" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                  <span
+                    className="mono"
+                    style={{ fontSize: 11, color: 'var(--text-muted)', whiteSpace: 'nowrap', flexShrink: 0 }}
+                  >
                     {formatBytes(item.file.size)}
                   </span>
                 </div>

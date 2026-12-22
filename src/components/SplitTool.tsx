@@ -10,6 +10,8 @@ import {
 import { renderPdfThumbnails } from '../lib/pdfRenderer';
 import type { RenderedPage } from '../lib/pdfRenderer';
 import { DropZone } from './DropZone';
+import { StatusBanner } from './StatusBanner';
+import type { StatusMessage } from './StatusBanner';
 
 export function SplitTool() {
   const [fileName, setFileName] = useState('');
@@ -18,7 +20,7 @@ export function SplitTool() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [rangeText, setRangeText] = useState('');
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ kind: 'info' | 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<StatusMessage | null>(null);
 
   const loadPdf = async (name: string, bytes: Uint8Array) => {
     setBusy(true);
@@ -70,7 +72,10 @@ export function SplitTool() {
         return;
       }
       setSelected(new Set(indices));
-      setStatus({ kind: 'info', text: `Selected ${indices.length} page(s) from range "${rangeText}".` });
+      setStatus({
+        kind: 'info',
+        text: `Selected ${indices.length} ${indices.length === 1 ? 'page' : 'pages'} from range "${rangeText}".`,
+      });
     } catch (err) {
       setStatus({ kind: 'error', text: err instanceof Error ? err.message : 'Invalid page range.' });
     }
@@ -87,7 +92,7 @@ export function SplitTool() {
       downloadPdfBytes(out, outName);
       setStatus({
         kind: 'success',
-        text: `Extracted ${ordered.length} page(s) to ${outName} (${formatBytes(out.byteLength)}).`,
+        text: `Extracted ${ordered.length} ${ordered.length === 1 ? 'page' : 'pages'} to ${outName} (${formatBytes(out.byteLength)}).`,
       });
     } catch (err) {
       setStatus({ kind: 'error', text: err instanceof Error ? err.message : 'Extraction failed.' });
@@ -162,11 +167,7 @@ export function SplitTool() {
         )}
       </header>
 
-      {status && (
-        <div className={`status-banner ${status.kind === 'info' ? '' : status.kind}`}>
-          {status.text}
-        </div>
-      )}
+      <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
       {!pdfBytes ? (
         <DropZone
@@ -193,7 +194,7 @@ export function SplitTool() {
               <input
                 type="text"
                 className="input mono"
-                style={{ width: 170 }}
+                style={{ width: 150, flex: '1 1 120px' }}
                 value={rangeText}
                 onChange={(e) => setRangeText(e.target.value)}
                 placeholder="e.g. 1-3, 5"

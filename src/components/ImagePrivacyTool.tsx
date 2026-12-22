@@ -4,6 +4,8 @@ import { downloadBlob, downloadZipFiles, formatBytes } from '../lib/download';
 import { generateSampleImageFile, processImageForPrivacy } from '../lib/imageEngine';
 import type { ImageProcessOptions, ProcessedImageResult } from '../lib/imageEngine';
 import { DropZone } from './DropZone';
+import { StatusBanner } from './StatusBanner';
+import type { StatusMessage } from './StatusBanner';
 
 export function ImagePrivacyTool() {
   const [sourceFiles, setSourceFiles] = useState<File[]>([]);
@@ -12,7 +14,7 @@ export function ImagePrivacyTool() {
   const [quality, setQuality] = useState(0.84);
   const [maxDimension, setMaxDimension] = useState(1920);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ kind: 'info' | 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<StatusMessage | null>(null);
 
   useEffect(() => {
     if (sourceFiles.length === 0) {
@@ -87,7 +89,7 @@ export function ImagePrivacyTool() {
     );
     setStatus({
       kind: 'success',
-      text: `Bundled ${results.length} EXIF-stripped image(s) into folio_clean_images.zip.`,
+      text: `Bundled ${results.length} EXIF-stripped ${results.length === 1 ? 'image' : 'images'} into folio_clean_images.zip.`,
     });
   };
 
@@ -131,11 +133,7 @@ export function ImagePrivacyTool() {
         )}
       </header>
 
-      {status && (
-        <div className={`status-banner ${status.kind === 'info' ? '' : status.kind}`}>
-          {status.text}
-        </div>
-      )}
+      <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
       {sourceFiles.length === 0 ? (
         <DropZone

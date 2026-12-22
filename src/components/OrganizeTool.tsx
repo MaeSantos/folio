@@ -11,6 +11,8 @@ import { generateSamplePdf, mergeAndOrganizePdfs } from '../lib/pdfEngine';
 import type { PagePlanItem } from '../lib/pdfEngine';
 import { renderPdfThumbnails } from '../lib/pdfRenderer';
 import { DropZone } from './DropZone';
+import { StatusBanner } from './StatusBanner';
+import type { StatusMessage } from './StatusBanner';
 
 interface LoadedPdfSource {
   name: string;
@@ -30,7 +32,7 @@ export function OrganizeTool() {
   const [sources, setSources] = useState<LoadedPdfSource[]>([]);
   const [pages, setPages] = useState<VisualPageCard[]>([]);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ kind: 'info' | 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<StatusMessage | null>(null);
 
   const appendPdfEntries = async (entries: Array<{ name: string; bytes: Uint8Array }>) => {
     setBusy(true);
@@ -61,7 +63,7 @@ export function OrganizeTool() {
       setPages((prev) => [...prev, ...addedCards]);
       setStatus({
         kind: 'info',
-        text: `Loaded ${addedCards.length} page${addedCards.length === 1 ? '' : 's'} locally in browser memory.`,
+        text: `Loaded ${addedCards.length} ${addedCards.length === 1 ? 'page' : 'pages'} locally in browser memory.`,
       });
     } catch (err) {
       setStatus({
@@ -139,7 +141,7 @@ export function OrganizeTool() {
       downloadPdfBytes(outBytes, outName);
       setStatus({
         kind: 'success',
-        text: `Exported ${outName} (${pages.length} pages, ${formatBytes(outBytes.byteLength)}).`,
+        text: `Exported ${outName} (${pages.length} ${pages.length === 1 ? 'page' : 'pages'}, ${formatBytes(outBytes.byteLength)}).`,
       });
     } catch (err) {
       setStatus({
@@ -182,11 +184,7 @@ export function OrganizeTool() {
         )}
       </header>
 
-      {status && (
-        <div className={`status-banner ${status.kind === 'info' ? '' : status.kind}`}>
-          {status.text}
-        </div>
-      )}
+      <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
       {pages.length === 0 ? (
         <DropZone

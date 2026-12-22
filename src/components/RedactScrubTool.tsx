@@ -12,6 +12,8 @@ import type { PdfMetadataInfo } from '../lib/pdfEngine';
 import { rasterizePageWithRedactions, renderPdfPageToDataUrl } from '../lib/pdfRenderer';
 import type { RedactionBox, RenderedPage } from '../lib/pdfRenderer';
 import { DropZone } from './DropZone';
+import { StatusBanner } from './StatusBanner';
+import type { StatusMessage } from './StatusBanner';
 
 interface DragDraft {
   startX: number;
@@ -30,7 +32,7 @@ export function RedactScrubTool() {
   const [draft, setDraft] = useState<DragDraft | null>(null);
   const [scrubOnExport, setScrubOnExport] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ kind: 'info' | 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<StatusMessage | null>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
 
@@ -170,7 +172,7 @@ export function RedactScrubTool() {
       downloadPdfBytes(outBytes, outName);
       setStatus({
         kind: 'success',
-        text: `Permanently rasterized ${affectedPages.length} redacted page(s)${scrubOnExport ? ' + scrubbed metadata' : ''} → ${outName} (${formatBytes(outBytes.byteLength)}).`,
+        text: `Rasterized ${affectedPages.length} redacted ${affectedPages.length === 1 ? 'page' : 'pages'}${scrubOnExport ? ' + scrubbed metadata' : ''} → ${outName} (${formatBytes(outBytes.byteLength)}).`,
       });
     } catch (err) {
       setStatus({ kind: 'error', text: err instanceof Error ? err.message : 'Redaction export failed.' });
@@ -221,11 +223,7 @@ export function RedactScrubTool() {
         )}
       </header>
 
-      {status && (
-        <div className={`status-banner ${status.kind === 'info' ? '' : status.kind}`}>
-          {status.text}
-        </div>
-      )}
+      <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
       {!pdfBytes ? (
         <DropZone

@@ -12,6 +12,8 @@ import { renderPdfPageToDataUrl } from '../lib/pdfRenderer';
 import type { RenderedPage } from '../lib/pdfRenderer';
 import { DropZone } from './DropZone';
 import { SignaturePad } from './SignaturePad';
+import { StatusBanner } from './StatusBanner';
+import type { StatusMessage } from './StatusBanner';
 
 type SubMode = 'watermark' | 'sign';
 
@@ -23,7 +25,7 @@ export function WatermarkSignTool() {
   const [pageIndex, setPageIndex] = useState(0);
   const [rendered, setRendered] = useState<RenderedPage | null>(null);
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ kind: 'info' | 'success' | 'error'; text: string } | null>(null);
+  const [status, setStatus] = useState<StatusMessage | null>(null);
 
   // Watermark options
   const [wmText, setWmText] = useState('CONFIDENTIAL');
@@ -200,11 +202,7 @@ export function WatermarkSignTool() {
         </div>
       </header>
 
-      {status && (
-        <div className={`status-banner ${status.kind === 'info' ? '' : status.kind}`}>
-          {status.text}
-        </div>
-      )}
+      <StatusBanner status={status} onDismiss={() => setStatus(null)} />
 
       {!pdfBytes ? (
         <DropZone

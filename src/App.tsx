@@ -31,6 +31,8 @@ const IMAGE_TOOLS: Array<{ id: ToolId; label: string; icon: typeof ImageOff }> =
   { id: 'image-privacy', label: 'EXIF Scrub & Compress', icon: ImageOff },
 ];
 
+const ALL_TOOLS = [...PDF_TOOLS, ...IMAGE_TOOLS];
+
 export default function App() {
   const [activeTool, setActiveTool] = useState<ToolId>('organize');
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -52,17 +54,68 @@ export default function App() {
     }
   }, [theme]);
 
+  const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
+
   return (
     <div className="app-shell">
       <aside className="sidebar" aria-label="Tool navigation">
         <div className="brand-block">
-          <h2 className="brand-name">Folio</h2>
-          <p className="brand-sub">Offline PDF &amp; Image Workbench</p>
+          <div>
+            <h2 className="brand-name">Folio</h2>
+            <p className="brand-sub">Offline PDF &amp; Image Workbench</p>
+          </div>
+          <button
+            type="button"
+            className="mobile-theme-btn"
+            aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
+            onClick={toggleTheme}
+          >
+            {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+          </button>
         </div>
 
-        <div className="nav-section-label">PDF Tools</div>
-        <nav className="nav-list">
-          {PDF_TOOLS.map((tool) => {
+        <div className="desktop-nav">
+          <div className="nav-section-label">PDF Tools</div>
+          <nav className="nav-list">
+            {PDF_TOOLS.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  className={`nav-item${activeTool === tool.id ? ' active' : ''}`}
+                  onClick={() => setActiveTool(tool.id)}
+                >
+                  <Icon size={16} />
+                  <span>{tool.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="nav-section-label" style={{ marginTop: 8 }}>
+            Image Tools
+          </div>
+          <nav className="nav-list">
+            {IMAGE_TOOLS.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  className={`nav-item${activeTool === tool.id ? ' active' : ''}`}
+                  onClick={() => setActiveTool(tool.id)}
+                >
+                  <Icon size={16} />
+                  <span>{tool.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <nav className="compact-nav" aria-label="Tools">
+          {ALL_TOOLS.map((tool) => {
             const Icon = tool.icon;
             return (
               <button
@@ -71,27 +124,7 @@ export default function App() {
                 className={`nav-item${activeTool === tool.id ? ' active' : ''}`}
                 onClick={() => setActiveTool(tool.id)}
               >
-                <Icon size={16} />
-                <span>{tool.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="nav-section-label" style={{ marginTop: 8 }}>
-          Image Tools
-        </div>
-        <nav className="nav-list">
-          {IMAGE_TOOLS.map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <button
-                key={tool.id}
-                type="button"
-                className={`nav-item${activeTool === tool.id ? ' active' : ''}`}
-                onClick={() => setActiveTool(tool.id)}
-              >
-                <Icon size={16} />
+                <Icon size={15} />
                 <span>{tool.label}</span>
               </button>
             );
@@ -106,11 +139,7 @@ export default function App() {
             </span>
           </div>
 
-          <button
-            type="button"
-            className="theme-btn"
-            onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
-          >
+          <button type="button" className="theme-btn" onClick={toggleTheme}>
             <span>{theme === 'light' ? 'Dark appearance' : 'Light appearance'}</span>
             {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
           </button>

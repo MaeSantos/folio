@@ -1,0 +1,17 @@
+{
+  "name": "Folio — Local PDF & Image Privacy Workbench",
+  "short_name": "Folio",
+  "description": "100% browser-local PDF editor and EXIF metadata scrubber. Zero uploads.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F7F6F3",
+  "theme_color": "#171614",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
